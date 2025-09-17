@@ -1,10 +1,8 @@
 const Project = require("../model/project");
 const { validationResult } = require("express-validator");
 
-// Create Project
 const createProject = async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -17,7 +15,6 @@ const createProject = async (req, res) => {
     const { name, description, image } = req.body;
     const createdBy = req.adminId;
 
-    // Check if project with same name already exists
     const existingProject = await Project.findOne({ 
       name: { $regex: new RegExp(`^${name}$`, 'i') },
       createdBy,
@@ -31,7 +28,6 @@ const createProject = async (req, res) => {
       });
     }
 
-    // Create new project
     const project = new Project({
       name,
       description,
@@ -41,7 +37,6 @@ const createProject = async (req, res) => {
 
     await project.save();
 
-    // Populate createdBy field
     await project.populate('createdBy', 'name email');
 
     res.status(201).json({
@@ -67,7 +62,6 @@ const createProject = async (req, res) => {
   }
 };
 
-// Get All Projects
 const getAllProjects = async (req, res) => {
   try {
     const projects = await Project.find({ isActive: true })
@@ -96,7 +90,6 @@ const getAllProjects = async (req, res) => {
   }
 };
 
-// Get Single Project
 const getProjectById = async (req, res) => {
   try {
     const { id } = req.params;
@@ -135,10 +128,8 @@ const getProjectById = async (req, res) => {
   }
 };
 
-// Update Project
 const updateProject = async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -152,7 +143,6 @@ const updateProject = async (req, res) => {
     const { name, description, image } = req.body;
     const createdBy = req.adminId;
 
-    // Check if project exists and belongs to the admin
     const project = await Project.findOne({ 
       _id: id, 
       createdBy,
@@ -166,7 +156,6 @@ const updateProject = async (req, res) => {
       });
     }
 
-    // Check if another project with same name exists (excluding current project)
     if (name && name !== project.name) {
       const existingProject = await Project.findOne({ 
         name: { $regex: new RegExp(`^${name}$`, 'i') },
@@ -183,7 +172,6 @@ const updateProject = async (req, res) => {
       }
     }
 
-    // Update project
     const updateData = {};
     if (name) updateData.name = name;
     if (description) updateData.description = description;
@@ -218,13 +206,11 @@ const updateProject = async (req, res) => {
   }
 };
 
-// Delete Project (Soft Delete)
 const deleteProject = async (req, res) => {
   try {
     const { id } = req.params;
     const createdBy = req.adminId;
 
-    // Check if project exists and belongs to the admin
     const project = await Project.findOne({ 
       _id: id, 
       createdBy,
@@ -238,7 +224,6 @@ const deleteProject = async (req, res) => {
       });
     }
 
-    // Soft delete (set isActive to false)
     await Project.findByIdAndUpdate(id, { isActive: false });
 
     res.status(200).json({
@@ -255,7 +240,6 @@ const deleteProject = async (req, res) => {
   }
 };
 
-// Get Projects by Admin
 const getProjectsByAdmin = async (req, res) => {
   try {
     const createdBy = req.adminId;

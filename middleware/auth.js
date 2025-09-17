@@ -1,7 +1,6 @@
 const jwt = require("jsonwebtoken");
 const Admin = require("../model/Admin");
 
-// Verify JWT Token
 const verifyToken = async (req, res, next) => {
   try {
     const authHeader = req.headers.authorization;
@@ -13,7 +12,7 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    const token = authHeader.substring(7); // Remove "Bearer " prefix
+    const token = authHeader.substring(7);
     
     if (!token) {
       return res.status(401).json({
@@ -22,10 +21,8 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    // Verify token
     const decoded = jwt.verify(token, process.env.JWT_SECRET || "your-secret-key");
     
-    // Check if admin still exists and is active
     const admin = await Admin.findById(decoded.adminId);
     
     if (!admin) {
@@ -42,7 +39,6 @@ const verifyToken = async (req, res, next) => {
       });
     }
 
-    // Add admin info to request
     req.adminId = decoded.adminId;
     req.admin = admin;
     
@@ -71,7 +67,6 @@ const verifyToken = async (req, res, next) => {
   }
 };
 
-// Check if user is admin
 const requireAdmin = async (req, res, next) => {
   try {
     if (!req.admin) {

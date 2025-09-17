@@ -5,7 +5,6 @@ const { verifyToken, requireAdmin } = require("../middleware/auth");
 
 const router = express.Router();
 
-// Validation rules
 const loginValidation = [
   body("email")
     .isEmail()
@@ -16,24 +15,12 @@ const loginValidation = [
     .withMessage("Password must be at least 6 characters long")
 ];
 
-// @route   POST /api/auth/login
-// @desc    Admin login
-// @access  Public
 router.post("/login", loginValidation, adminLogin);
 
-// @route   GET /api/auth/profile
-// @desc    Get admin profile
-// @access  Private (Admin only)
 router.get("/profile", verifyToken, requireAdmin, getAdminProfile);
 
-// @route   POST /api/auth/logout
-// @desc    Admin logout
-// @access  Private (Admin only)
 router.post("/logout", verifyToken, requireAdmin, adminLogout);
 
-// @route   GET /api/auth/verify
-// @desc    Verify token
-// @access  Private (Admin only)
 router.get("/verify", verifyToken, requireAdmin, (req, res) => {
   res.json({
     success: true,
@@ -48,3 +35,4 @@ router.get("/verify", verifyToken, requireAdmin, (req, res) => {
 });
 
 module.exports = router;
+

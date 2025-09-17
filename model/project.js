@@ -37,3 +37,4 @@ projectSchema.index({ createdBy: 1, createdAt: -1 });
 projectSchema.index({ isActive: 1 });
 
 module.exports = mongoose.model("Project", projectSchema);
+

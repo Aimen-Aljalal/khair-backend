@@ -2,17 +2,14 @@ const Admin = require("../model/Admin");
 const jwt = require("jsonwebtoken");
 const { validationResult } = require("express-validator");
 
-// Generate JWT Token
 const generateToken = (adminId) => {
   return jwt.sign({ adminId }, process.env.JWT_SECRET || "your-secret-key", {
     expiresIn: "7d"
   });
 };
 
-// Admin Login
 const adminLogin = async (req, res) => {
   try {
-    // Check for validation errors
     const errors = validationResult(req);
     if (!errors.isEmpty()) {
       return res.status(400).json({
@@ -24,7 +21,6 @@ const adminLogin = async (req, res) => {
 
     const { email, password } = req.body;
 
-    // Find admin by email
     const admin = await Admin.findOne({ email }).select("+password");
     
     if (!admin) {
@@ -34,7 +30,6 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    // Check if admin is active
     if (!admin.isActive) {
       return res.status(401).json({
         success: false,
@@ -42,7 +37,6 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    // Compare password
     const isPasswordValid = await admin.comparePassword(password);
     
     if (!isPasswordValid) {
@@ -52,13 +46,10 @@ const adminLogin = async (req, res) => {
       });
     }
 
-    // Update last login
     await admin.updateLastLogin();
 
-    // Generate token
     const token = generateToken(admin._id);
 
-    // Remove password from response
     const adminData = {
       id: admin._id,
       name: admin.name,
@@ -83,7 +74,6 @@ const adminLogin = async (req, res) => {
   }
 };
 
-// Get Admin Profile
 const getAdminProfile = async (req, res) => {
   try {
     const admin = await Admin.findById(req.adminId).select("-password");
@@ -109,7 +99,6 @@ const getAdminProfile = async (req, res) => {
   }
 };
 
-// Logout (client-side token removal)
 const adminLogout = async (req, res) => {
   try {
     res.status(200).json({

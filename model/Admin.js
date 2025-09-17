@@ -65,3 +65,4 @@ adminSchema.methods.updateLastLogin = function() {
 };
 
 module.exports = mongoose.model("Admin", adminSchema);
+

@@ -85,3 +85,4 @@ router.put("/:id", verifyToken, requireAdmin, updateProjectValidation, updatePro
 router.delete("/:id", verifyToken, requireAdmin, deleteProject);
 
 module.exports = router;
+

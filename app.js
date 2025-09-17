@@ -54,7 +54,7 @@ const upload = multer({
   storage, 
   fileFilter,
   limits: {
-    fileSize: 5 * 1024 * 1024 // 5MB limit
+    fileSize: 5 * 1024 * 1024
   }
 });
 
@@ -85,21 +85,17 @@ app.post("/api/upload", upload.single("image"), (req, res) => {
 
 app.use("/uploads", express.static(uploadDir));
 
-// Import routes
 const authRoutes = require("./routes/auth");
 const projectRoutes = require("./routes/Project");
 const contactRoutes = require("./routes/contact");
 
-// Use routes
 app.use("/api/auth", authRoutes);
 app.use("/api/projects", projectRoutes);
 app.use("/api/contact", contactRoutes);
 
-// Error handling middleware
 app.use((error, req, res, next) => {
   console.error("Error:", error);
   
-  // Multer errors
   if (error.code === 'LIMIT_FILE_SIZE') {
     return res.status(400).json({
       success: false,

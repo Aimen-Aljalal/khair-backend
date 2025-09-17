@@ -104,3 +104,4 @@ router.post('/', contactValidation, async (req, res) => {
 });
 
 module.exports = router;
+
